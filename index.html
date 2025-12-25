@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>To Do App</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: Cambria, Georgia, serif;
+}
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#222;
+}
+.container{
+  width:350px;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+}
+h2{text-align:center;margin-bottom:15px;}
+.input-box{display:flex;gap:10px;}
+input{flex:1;padding:8px;border-radius:8px;border:1px solid #ccc;}
+button{padding:8px 12px;border-radius:8px;border:none;cursor:pointer;background:#333;color:white;}
+.search{width:100%;margin:12px 0;}
+ul{list-style:none;}
+li{background:#f1f1f1;margin:6px 0;padding:8px;display:flex;justify-content:space-between;border-radius:6px;align-items:center;}
+.actions span{margin-left:10px;cursor:pointer;}
+.edit{color:blue;}
+.delete{color:red;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>📝 To Do List</h2>
+
+  <div class="input-box">
+    <input type="text" id="taskInput" placeholder="Add task">
+    <button onclick="addTask()">Add</button>
+  </div>
+
+  <input type="text" class="search" placeholder="Search task" onkeyup="searchTask(this.value)">
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+displayTasks(tasks);
+
+function addTask(){
+  const input = document.getElementById("taskInput");
+  const task = input.value.trim();
+  if(task === "") return alert("Enter a task");
+
+  tasks.push(task);
+  saveAndShow();
+  input.value = "";
+}
+
+function displayTasks(taskArray){
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  taskArray.forEach((task, index) => {
+    list.innerHTML += `
+      <li>
+        ${task}
+        <div class="actions">
+          <span class="edit" onclick="editTask(${index})">Edit</span>
+          <span class="delete" onclick="deleteTask(${index})">Delete</span>
+        </div>
+      </li>
+    `;
+  });
+}
+
+function deleteTask(index){
+  tasks.splice(index,1);
+  saveAndShow();
+}
+
+function editTask(index){
+  const newTask = prompt("Edit your task:", tasks[index]);
+  if(newTask !== null && newTask.trim() !== ""){
+    tasks[index] = newTask.trim();
+    saveAndShow();
+  }
+}
+
+function searchTask(text){
+  const filtered = tasks.filter(task =>
+    task.toLowerCase().includes(text.toLowerCase())
+  );
+  displayTasks(filtered);
+}
+
+function saveAndShow(){
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  displayTasks(tasks);
+}
+</script>
+</body>
+</html>
